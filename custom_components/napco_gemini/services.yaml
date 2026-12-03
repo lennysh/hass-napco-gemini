@@ -1,0 +1,21 @@
+send_keys:
+  name: Send keys
+  description: >
+    Send a raw keypad button sequence to the panel (portable across panels;
+    exact function keys depend on the keypad model). Useful for panel-specific
+    actions not covered by the alarm entity, e.g. setting the clock.
+  target:
+    entity:
+      integration: napco_gemini
+      domain: alarm_control_panel
+  fields:
+    keys:
+      name: Keys
+      description: >
+        Buttons to send. A digit string like "1234" sends each digit; otherwise
+        a comma/space separated list. Tokens: digits, names (STAY, AWAY, ENTER,
+        BYPASS, STAR, FUNC_MENU, ...), or raw bytes as 0xNN.
+      required: true
+      example: "1234"
+      selector:
+        text:

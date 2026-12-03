@@ -1,6 +1,8 @@
 """Alarm control panel entity for Napco Gemini."""
 from __future__ import annotations
 
+import voluptuous as vol
+
 from homeassistant.components.alarm_control_panel import (
     AlarmControlPanelEntity,
     AlarmControlPanelEntityFeature,
@@ -11,6 +13,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.helpers import config_validation as cv, entity_platform
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
@@ -31,6 +34,13 @@ async def async_setup_entry(
 ) -> None:
     coordinator: NapcoCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities([NapcoAlarmPanel(coordinator, entry)])
+
+    platform = entity_platform.async_get_current_platform()
+    platform.async_register_entity_service(
+        "send_keys",
+        {vol.Required("keys"): vol.Any(cv.string, [cv.string])},
+        "async_send_keys",
+    )
 
 
 class NapcoAlarmPanel(CoordinatorEntity[NapcoCoordinator], AlarmControlPanelEntity):
@@ -90,3 +100,13 @@ class NapcoAlarmPanel(CoordinatorEntity[NapcoCoordinator], AlarmControlPanelEnti
 
     async def async_alarm_arm_night(self, code: str | None = None) -> None:
         await self.coordinator.async_arm_night()
+
+    async def async_send_keys(self, keys) -> None:
+        """Send a raw keypad sequence. `keys` may be a list, or a string:
+        a digit-run like "1234" -> individual digits; otherwise split on
+        commas/spaces. Tokens: digits, names (STAY, ENTER, ...), or 0xNN."""
+        import re
+        if isinstance(keys, str):
+            keys = list(keys) if keys.isdigit() else re.split(r"[,\s]+", keys.strip())
+        keys = [k for k in keys if k != ""]
+        await self.coordinator.async_send_keys(keys)

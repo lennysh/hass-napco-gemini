@@ -18,7 +18,11 @@ no account, no credentials leaving your network.
 - `binary_sensor` for **ready-to-arm**.
 - Fully local polling; works with no internet.
 
-Planned: per-zone sensors, a set-time service.
+- `napco_gemini.send_keys` service: send any keypad sequence (portable
+  primitive for panel-specific actions like setting the clock).
+- Keypad-model option (RP1CAe verified; others extensible).
+
+Planned: per-zone sensors, a packaged set-time helper.
 
 ## Requirements
 

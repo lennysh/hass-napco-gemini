@@ -76,6 +76,16 @@ def test_state_classification():
     assert s.state == 'disarmed' and s.ready is False
 
 
+
+def test_button_byte_hex_and_model():
+    assert button_byte('0x9b') == 0x9B
+    assert button_byte('0X80') == 0x80
+    assert button_byte('STAY') == 0x82
+    assert button_byte('stay') == 0x82
+    assert button_byte('STAY', model='RP1CAe') == 0x82
+    assert button_byte(5) == 5
+    assert button_byte('7') == 7
+
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):
         if name.startswith('test_') and callable(fn):

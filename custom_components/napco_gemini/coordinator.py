@@ -24,7 +24,8 @@ _LOGGER = logging.getLogger(__name__)
 class NapcoCoordinator(DataUpdateCoordinator[PanelState]):
     """Polls panel status and serializes all gateway access."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, host: str, port: int):
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, host: str, port: int,
+                 keypad_model: str = 'RP1CAe'):
         super().__init__(
             hass,
             _LOGGER,
@@ -34,6 +35,7 @@ class NapcoCoordinator(DataUpdateCoordinator[PanelState]):
         self.entry = entry
         self._host = host
         self._port = port
+        self._keypad_model = keypad_model
         self._lock = asyncio.Lock()
 
     async def _async_update_data(self) -> PanelState:
@@ -48,7 +50,7 @@ class NapcoCoordinator(DataUpdateCoordinator[PanelState]):
             return await self.hass.async_add_executor_job(self._blocking, fn)
 
     def _blocking(self, fn):
-        kp = NapcoKeypad(self._host, self._port)
+        kp = NapcoKeypad(self._host, self._port, keypad_model=self._keypad_model)
         try:
             kp.connect()
             return fn(kp)
@@ -77,3 +79,6 @@ class NapcoCoordinator(DataUpdateCoordinator[PanelState]):
 
     async def async_disarm(self, code: str):
         await self._command(lambda kp: kp.disarm(code))
+
+    async def async_send_keys(self, keys):
+        await self._command(lambda kp: kp.send_keys(keys))

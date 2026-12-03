@@ -6,7 +6,8 @@
         "description": "Connect to the Napco iSee gateway on your LAN.",
         "data": {
           "host": "Gateway IP address",
-          "port": "Port"
+          "port": "Port",
+          "keypad_model": "Keypad model"
         }
       }
     },

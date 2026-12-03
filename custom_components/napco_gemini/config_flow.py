@@ -6,8 +6,15 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.helpers import config_validation as cv
 
-from .const import CONF_HOST, CONF_PORT, DEFAULT_PORT, DOMAIN
-from .napco_keypad import NapcoKeypad
+from .const import (
+    CONF_HOST,
+    CONF_KEYPAD_MODEL,
+    CONF_PORT,
+    DEFAULT_KEYPAD_MODEL,
+    DEFAULT_PORT,
+    DOMAIN,
+)
+from .napco_keypad import KEYPAD_MODELS, NapcoKeypad
 
 
 async def _test_connection(hass, host: str, port: int) -> bool:
@@ -49,6 +56,9 @@ class NapcoConfigFlow(ConfigFlow, domain=DOMAIN):
             {
                 vol.Required(CONF_HOST): cv.string,
                 vol.Required(CONF_PORT, default=DEFAULT_PORT): cv.port,
+                vol.Required(
+                    CONF_KEYPAD_MODEL, default=DEFAULT_KEYPAD_MODEL
+                ): vol.In(sorted(KEYPAD_MODELS)),
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)

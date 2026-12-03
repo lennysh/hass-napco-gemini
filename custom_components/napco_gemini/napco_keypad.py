@@ -32,15 +32,23 @@ from typing import List, Optional
 
 DEFAULT_PORT = 8003
 
-# --- button name -> wire byte (decoded from the APK ConvertRP1KeypadButtonToType) ---
-BUTTONS = {str(d): (d if d else 0x0A) for d in range(10)}  # '1'..'9'->0x01..09, '0'->0x0A
-BUTTONS.update({
+# --- button name -> wire byte, per keypad model (decoded from the APK's
+#     ServerSerialInterface.Convert<MODEL>KeypadButtonToType tables). Only
+#     RP1CAe is verified end-to-end today; other models can be added here. ---
+_RP1CAE = {str(d): (d if d else 0x0A) for d in range(10)}  # '1'..'9'->0x01..09, '0'->0x0A
+_RP1CAE.update({
     'STAR': 0x0B,
     'ENTER': 0x80, 'ONOFF': 0x80, 'ONOFF2': 0x90, 'RESET': 0x81,
     'NEXT': 0x82, 'STAY': 0x82, 'PREV': 0x83, 'AWAY': 0x83,
     'STAY_HOLD': 0x9B, 'AWAY_HOLD': 0x9C, 'ZONE_DIR': 0xE0,
     'BYPASS': 0x84, 'F': 0x85, 'A': 0x86, 'P': 0x87, 'FUNC_MENU': 0x88,
 })
+
+KEYPAD_MODELS = {
+    'RP1CAe': _RP1CAE,
+}
+DEFAULT_MODEL = 'RP1CAe'
+BUTTONS = _RP1CAE  # backward-compatible default
 
 FT_STATUS_REQ = 0xB8
 FT_BUTTON = 0xB7
@@ -50,12 +58,18 @@ SUB_LCD = 0x02
 _MARKER = bytes([0x49, 0x01])  # constant bytes seen after the sequence number
 
 
-def button_byte(b) -> int:
+def button_byte(b, model: str = DEFAULT_MODEL) -> int:
+    """Resolve a button to its wire byte: int, '0xNN', a digit, or a name."""
     if isinstance(b, int):
         return b & 0xFF
-    if b in BUTTONS:
-        return BUTTONS[b]
-    raise ValueError(f"unknown button {b!r}")
+    s = str(b).strip()
+    if s.lower().startswith('0x'):
+        return int(s, 16) & 0xFF
+    table = KEYPAD_MODELS.get(model, _RP1CAE)
+    for key in (s, s.upper()):
+        if key in table:
+            return table[key]
+    raise ValueError(f"unknown button {b!r} for keypad model {model}")
 
 
 def _cksum(b: bytes) -> bytes:
@@ -110,8 +124,10 @@ class PanelState:
 
 
 class NapcoKeypad:
-    def __init__(self, host: str, port: int = DEFAULT_PORT, timeout: float = 4.0):
+    def __init__(self, host: str, port: int = DEFAULT_PORT, timeout: float = 4.0,
+                 keypad_model: str = DEFAULT_MODEL):
         self.host, self.port, self.timeout = host, port, timeout
+        self.keypad_model = keypad_model
         self.sock: Optional[socket.socket] = None
         self._seq = 1
         self._rxbuf = b''
@@ -203,7 +219,7 @@ class NapcoKeypad:
     # -- control (changes panel state) --
     def press(self, button, settle: float = 0.15):
         """Send a single button press."""
-        b = button_byte(button)
+        b = button_byte(button, self.keypad_model)
         self._send(build_frame(FT_BUTTON, b'\x00' + bytes([self._next_seq()]) + _MARKER + bytes([b])))
         if settle:
             time.sleep(settle)
