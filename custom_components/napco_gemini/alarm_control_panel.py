@@ -5,6 +5,7 @@ from homeassistant.components.alarm_control_panel import (
     AlarmControlPanelEntity,
     AlarmControlPanelEntityFeature,
     AlarmControlPanelState,
+    CodeFormat,
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -38,6 +39,7 @@ class NapcoAlarmPanel(CoordinatorEntity[NapcoCoordinator], AlarmControlPanelEnti
     _attr_has_entity_name = True
     _attr_name = None
     _attr_code_arm_required = False  # Napco arms (hold Stay/Away) without a code
+    _attr_code_format = CodeFormat.NUMBER  # show numeric keypad for disarm
     _attr_supported_features = (
         AlarmControlPanelEntityFeature.ARM_HOME
         | AlarmControlPanelEntityFeature.ARM_AWAY

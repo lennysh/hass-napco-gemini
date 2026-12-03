@@ -198,8 +198,10 @@ class NapcoKeypad:
     def arm_stay(self):
         self.press('STAY_HOLD')
 
-    def arm_night(self):
-        """Night = a second Stay-hold while already armed Stay."""
+    def arm_night(self, gap: float = 2.5):
+        """Night = two Stay-holds a couple seconds apart (works from disarmed)."""
+        self.press('STAY_HOLD')
+        time.sleep(gap)
         self.press('STAY_HOLD')
 
     def arm_away(self):
