@@ -166,20 +166,38 @@ class NapcoKeypad:
     def request_status(self):
         self._send(build_frame(FT_STATUS_REQ, b'\x00' + bytes([self._next_seq()]) + _MARKER))
 
-    def get_status(self, settle: float = 2.0) -> PanelState:
-        """Request status, collect replies, return a classified PanelState."""
+    def get_status(self, settle: float = 2.0, want_lines: int = 2) -> PanelState:
+        """Request status; return a classified PanelState.
+
+        Returns as soon as a status bitmap and `want_lines` distinct LCD lines
+        have arrived (usually well under a second), capped at `settle`.
+        """
         self.request_status()
-        frames = self._drain(settle)
         lcd, raw = [], None
-        for f in frames:
-            if f[0] != FT_REPLY or not frame_ok(f):
-                continue
-            if f[3] == SUB_LCD:
-                txt = f[8:-4].decode('ascii', 'replace').rstrip()
-                if txt and txt not in lcd:
-                    lcd.append(txt)
-            else:
-                raw = f
+        deadline = time.time() + settle
+        self.sock.settimeout(settle)
+        while time.time() < deadline:
+            try:
+                d = self.sock.recv(4096)
+            except socket.timeout:
+                break
+            if not d:
+                break
+            self._rxbuf += d
+            fs = split_frames(self._rxbuf)
+            if fs:
+                self._rxbuf = self._rxbuf[sum(len(f) for f in fs):]
+            for f in fs:
+                if f[0] != FT_REPLY or not frame_ok(f):
+                    continue
+                if f[3] == SUB_LCD:
+                    txt = f[8:-4].decode('ascii', 'replace').rstrip()
+                    if txt and txt not in lcd:
+                        lcd.append(txt)
+                else:
+                    raw = f
+            if raw is not None and len(lcd) >= want_lines:
+                break
         return PanelState.from_lcd(lcd, raw)
 
     # -- control (changes panel state) --

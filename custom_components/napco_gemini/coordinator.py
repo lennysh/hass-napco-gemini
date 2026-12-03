@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
@@ -55,17 +56,24 @@ class NapcoCoordinator(DataUpdateCoordinator[PanelState]):
             kp.close()
 
     # command helpers (used by the entity) ---------------------------------
+    async def _command(self, action):
+        """Run a control action, then read fresh status on the same connection
+        and publish it immediately (fast UI feedback, no extra reconnect)."""
+        def fn(kp):
+            action(kp)
+            time.sleep(0.4)  # let the panel update its LCD before we read
+            return kp.get_status(settle=2.0)
+        state = await self._run(fn)
+        self.async_set_updated_data(state)
+
     async def async_arm_stay(self):
-        await self._run(lambda kp: kp.arm_stay())
+        await self._command(lambda kp: kp.arm_stay())
 
     async def async_arm_away(self):
-        await self._run(lambda kp: kp.arm_away())
+        await self._command(lambda kp: kp.arm_away())
 
     async def async_arm_night(self):
-        await self._run(lambda kp: kp.arm_night())
+        await self._command(lambda kp: kp.arm_night())
 
     async def async_disarm(self, code: str):
-        await self._run(lambda kp: kp.disarm(code))
-
-    async def async_refresh_soon(self):
-        await self.async_request_refresh()
+        await self._command(lambda kp: kp.disarm(code))

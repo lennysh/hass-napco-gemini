@@ -81,16 +81,12 @@ class NapcoAlarmPanel(CoordinatorEntity[NapcoCoordinator], AlarmControlPanelEnti
         if not code:
             raise ValueError("a user code is required to disarm")
         await self.coordinator.async_disarm(code)
-        await self.coordinator.async_refresh_soon()
 
     async def async_alarm_arm_home(self, code: str | None = None) -> None:
         await self.coordinator.async_arm_stay()
-        await self.coordinator.async_refresh_soon()
 
     async def async_alarm_arm_away(self, code: str | None = None) -> None:
         await self.coordinator.async_arm_away()
-        await self.coordinator.async_refresh_soon()
 
     async def async_alarm_arm_night(self, code: str | None = None) -> None:
         await self.coordinator.async_arm_night()
-        await self.coordinator.async_refresh_soon()
