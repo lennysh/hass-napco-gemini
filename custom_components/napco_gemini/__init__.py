@@ -8,7 +8,11 @@ from homeassistant.core import HomeAssistant
 from .const import CONF_HOST, CONF_PORT, DEFAULT_PORT, DOMAIN
 from .coordinator import NapcoCoordinator
 
-PLATFORMS: list[Platform] = [Platform.ALARM_CONTROL_PANEL]
+PLATFORMS: list[Platform] = [
+    Platform.ALARM_CONTROL_PANEL,
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

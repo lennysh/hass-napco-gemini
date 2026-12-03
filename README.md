@@ -14,8 +14,9 @@ no account, no credentials leaving your network.
 - `alarm_control_panel` entity with state: disarmed / arming / armed
   **home** (Stay) / **away** / **night**.
 - Services: arm home, arm away, arm night, disarm (with user code).
+- `sensor` for the keypad **LCD display** text (+ mode/exit-delay attributes).
+- `binary_sensor` for **ready-to-arm**.
 - Fully local polling; works with no internet.
-- Exposes the keypad LCD text and ready/mode/exit-delay as attributes.
 
 Planned: per-zone sensors, a set-time service.
 
