@@ -1,0 +1,20 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Napco Gemini (iSee)",
+        "description": "Connect to the Napco iSee gateway on your LAN.",
+        "data": {
+          "host": "Gateway IP address",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not read status from the gateway. Check the IP/port and that the iBridge app is not connected (the gateway allows one connection at a time)."
+    },
+    "abort": {
+      "already_configured": "This gateway is already configured."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "domain": "napco_gemini",
+  "name": "Napco Gemini (iSee)",
+  "version": "0.1.0",
+  "documentation": "https://github.com/lennysh/hass-napco-gemini",
+  "issue_tracker": "https://github.com/lennysh/hass-napco-gemini/issues",
+  "codeowners": [
+    "@lennysh"
+  ],
+  "config_flow": true,
+  "iot_class": "local_polling",
+  "integration_type": "device",
+  "requirements": []
+}
